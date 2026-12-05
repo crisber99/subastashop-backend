@@ -35,3 +35,4 @@ build/
 ### Secrets ###
 secrets.properties
 .env
+!.env.example

@@ -21,6 +21,9 @@ public class StorageService {
     @Value("${azure.storage.container-name}")
     private String containerName;
 
+    @Value("${app.blob.public-url-base:}")
+    private String publicUrlBase;
+
     public String subirImagen(MultipartFile file) throws IOException {
         // 1. Obtener el tenant actual para organizar las carpetas
         String tenantId = TenantContext.getTenantId();
@@ -45,6 +48,10 @@ public class StorageService {
         blobClient.upload(file.getInputStream(), file.getSize(), true);
 
         // 5. Retornar la URL pública para guardarla en la BD
-        return blobClient.getBlobUrl();
+        String url = blobClient.getBlobUrl();
+        if (publicUrlBase != null && !publicUrlBase.isBlank()) {
+            url = url.replaceFirst("^https?://[^/]+/devstoreaccount1", publicUrlBase);
+        }
+        return url;
     }
 }

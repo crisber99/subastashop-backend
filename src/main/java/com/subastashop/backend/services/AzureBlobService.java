@@ -22,6 +22,9 @@ public class AzureBlobService {
     @Value("${azure.storage.connection-string}")
     private String connectionString;
 
+    @Value("${app.blob.public-url-base:}")
+    private String publicUrlBase;
+
     private final String containerName = "productos-img";
     private BlobContainerClient containerClient;
 
@@ -64,7 +67,7 @@ public class AzureBlobService {
             blobClient.upload(bis, webpBytes.length, true);
         }
 
-        return blobClient.getBlobUrl();
+        return publicBlobUrl(blobClient.getBlobUrl());
     }
 
     public String subirImagenDirecta(MultipartFile archivo) throws IOException {
@@ -88,7 +91,7 @@ public class AzureBlobService {
         BlobClient blobClient = containerClient.getBlobClient(nombreUnico);
         blobClient.upload(archivo.getInputStream(), archivo.getSize(), true);
 
-        return blobClient.getBlobUrl();
+        return publicBlobUrl(blobClient.getBlobUrl());
     }
 
     public String subirImagenBase64(String base64, String nombreBase) throws IOException {
@@ -112,7 +115,12 @@ public class AzureBlobService {
             blobClient.upload(bis, webpBytes.length, true);
         }
 
-        return blobClient.getBlobUrl();
+        return publicBlobUrl(blobClient.getBlobUrl());
+    }
+
+    private String publicBlobUrl(String internalUrl) {
+        if (publicUrlBase == null || publicUrlBase.isBlank()) return internalUrl;
+        return internalUrl.replaceFirst("^https?://[^/]+/devstoreaccount1", publicUrlBase);
     }
 
     /**
